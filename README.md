@@ -1,79 +1,89 @@
-# 💼 HireHub - Full-Stack Job & Internship Portal
+# HireHub
 
-[![Node.js](https://img.shields.io/badge/Node.js-20.x-green.svg?style=flat&logo=node.js)](https://nodejs.org)
-[![Express](https://img.shields.io/badge/Express-4.x-black.svg?style=flat&logo=express)](https://expressjs.com)
-[![MySQL](https://img.shields.io/badge/MySQL-8.x-blue.svg?style=flat&logo=mysql)](https://mysql.com)
-[![Render Deployment](https://img.shields.io/badge/Hosted%20on-Render-darkviolet.svg?style=flat&logo=render)](https://hirehub-portal-dt5l.onrender.com)
+**A full-stack MVC job and internship portal built with Node.js, Express, MySQL, and EJS.**
 
-**HireHub** is a clean, robust, and responsive Job & Internship Portal structured as a server-side Model-View-Controller (MVC) web application. It features role-based access control, session-based authentication, PDF resume uploads, search filters, and automated email alerts.
-
-👉 **[Live Deployment on Render](https://hirehub-portal-dt5l.onrender.com)**
+👉 **Live Demo (Render):** [hirehub-portal-dt5l.onrender.com](https://hirehub-portal-dt5l.onrender.com)
 
 ---
 
-## 🚀 Key Features
+## Problem Solved
 
-### 👤 Role-based Dashboards
-*   **Applicants**: Search & filter internships/jobs by skills and location, upload PDF resumes, and track application history logs.
-*   **Recruiters**: Post job descriptions, manage applicant rosters, download resume files, and select/update application statuses (Applied, Reviewed, Accepted, Rejected).
-*   **Admin Panel**: Monitor database users and job postings, and perform cleanups by deleting accounts or outdated listings.
-
-### 🔒 Secure Authentication
-*   **Cookie Session State**: Stateful authentication using `express-session` cookies.
-*   **Password Security**: Hashed passwords encrypted and saved to MySQL using `bcryptjs` encryption.
-*   **Route Guards**: Middleware protecting private recruiter, applicant, and admin pages from unauthenticated access.
-
-### 📧 Automated Notifications
-*   **Nodemailer Alerts**: Sends instant automated email notifications to applicants when recruiters update their application status.
+Campus and early-career job boards often split applicant tracking, recruiter posting, and admin moderation across disconnected tools. HireHub unifies all three roles in a single server-rendered MVC application with role-based route guards, PDF resume uploads, and automated email status updates.
 
 ---
 
-## 🛠️ Architecture & Tech Stack
+## Key Features
 
-HireHub follows the **MVC design pattern** to cleanly separate data, user views, and controller route logics:
-
-*   **Backend**: Node.js & Express.js
-*   **Database**: MySQL (relational schemas with connection pool modules)
-*   **Templating**: EJS (Embedded JavaScript) for dynamic pages
-*   **Uploads Manager**: Multer for handling file attachments
-*   **Styling**: Responsive Vanilla CSS3 design tokens
+- **Role-Based Portals:**
+  - **Applicants:** Browse and filter jobs/internships, upload PDF resumes via `multer`, and track application statuses.
+  - **Recruiters:** Post job listings, review applicants, download uploaded resumes, and update application statuses (`Applied`, `Reviewed`, `Accepted`, `Rejected`).
+  - **Admins:** Monitor users and postings and remove outdated accounts or listings.
+- **Session Authentication:** Cookie-based sessions (`express-session`) with `bcryptjs` password hashing and role-checking middleware (`middleware/authMiddleware.js`).
+- **Automated Email Alerts:** Sends status-change emails to applicants using `nodemailer`.
 
 ---
 
-## 📦 Getting Started
+## Architecture
 
-### 1. Database Setup
-1. Log in to your local MySQL server.
-2. Run the queries in the provided [schema.sql](schema.sql) file to create the tables:
-   ```bash
-   mysql -u your_username -p < schema.sql
-   ```
-   *Note: This seeds default test accounts for testing (Password is `password123`):*
-   *   Admin: `admin@hirehub.com`
-   *   Recruiter: `recruiter@hirehub.com`
-   *   Applicant: `applicant@hirehub.com`
-
-### 2. Configuration Setup
-Create a `.env` file in the root directory:
-```env
-PORT=3000
-DB_HOST=localhost
-DB_USER=your_mysql_username
-DB_PASS=your_mysql_password
-DB_NAME=hirehub_db
-SESSION_SECRET=a_secure_custom_key
-EMAIL_HOST=smtp.gmail.com
-EMAIL_USER=your_email@gmail.com
-EMAIL_PASS=your_app_password
+```mermaid
+flowchart TD
+    U["Browser (EJS Views + CSS)"] --> R["Express Router (auth, job, application, admin)"]
+    R --> M["Auth & Role Middleware (express-session)"]
+    M --> C["MVC Controllers"]
+    C --> DB["MySQL 8.0 Pool (mysql2)"]
+    C --> UP["Multer PDF Resume Storage (/uploads)"]
+    C --> EM["Nodemailer SMTP Alerts"]
 ```
 
-### 3. Installation & Run
-1. Install node modules:
+---
+
+## Tech Stack
+
+- **Backend:** Node.js, Express.js (`express-session`, `bcryptjs`, `multer`, `nodemailer`)
+- **Database:** MySQL (`mysql2` promise pool, `schema.sql`)
+- **Frontend:** EJS templates, Vanilla CSS (`public/css/style.css`)
+- **Deployment:** Render (`https://hirehub-portal-dt5l.onrender.com`)
+
+---
+
+## Key Technical Decisions
+
+- **Server-side MVC with EJS:** Keeps routing, auth guards, and HTML rendering in one Express process without a separate SPA build step.
+- **MySQL connection pooling (`config/db.js`):** Reuses connections across concurrent requests and exposes clear startup diagnostics if the database is unreachable.
+
+---
+
+## Setup & Environment Variables
+
+1. **Create the MySQL schema:**
+   ```bash
+   mysql -u root -p < schema.sql
+   ```
+   *(Seeds sample accounts in `schema.sql` with password `password123` for `admin@hirehub.com`, `recruiter@hirehub.com`, and `applicant@hirehub.com`.)*
+
+2. **Create `.env` from `.env.example`:**
+
+   | Variable | Description | Example |
+   | --- | --- | --- |
+   | `PORT` | Express server port | `3000` |
+   | `DB_HOST` | MySQL host | `127.0.0.1` |
+   | `DB_USER` | MySQL username | `root` |
+   | `DB_PASS` | MySQL password | `your_mysql_password` |
+   | `DB_NAME` | MySQL database name | `hirehub_db` |
+   | `SESSION_SECRET` | Secret for signing session cookies | `replace_with_a_long_random_secret` |
+   | `EMAIL_HOST` | SMTP host for status emails | `smtp.gmail.com` |
+   | `EMAIL_USER` | SMTP account email | `your_email@gmail.com` |
+   | `EMAIL_PASS` | SMTP app password | `your_app_password` |
+
+3. **Install dependencies & start:**
    ```bash
    npm install
+   npm start
    ```
-2. Start the dev server:
-   ```bash
-   npm run dev
-   ```
-3. Open browser to: `http://localhost:3000`
+   Open `http://localhost:3000`.
+
+---
+
+## Screenshots
+
+*Add screenshots of the Applicant Dashboard, Recruiter Applicant Roster, and Admin Panel in `docs/`.*
